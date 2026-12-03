@@ -1,29 +1,26 @@
-
 {
-  "name": "multas_pendientes_por_sede",
-  "title": "Multas no pagadas por sede",
+  "displayName": "Multas no pagadas por sede",
   "description": "Detalle de multas con saldo pendiente de pago, separado por sede, usuario y categoría.",
-  "function": "multas_pendientes_por_sede",
+  "instructions": "Seleccione el período de generación de las multas. Puede informar una sede específica o dejar el campo vacío para consultar todas las sedes.",
   "parameters": [
     {
       "name": "start_date",
+      "displayName": "Fecha inicial de generación",
       "type": "date",
-      "label": "Fecha inicial de generación",
-      "default": "2020-01-01",
-      "required": true
+      "required": false,
+      "default": "2020-01-01"
     },
     {
       "name": "end_date",
+      "displayName": "Fecha final de generación",
       "type": "date",
-      "label": "Fecha final de generación",
-      "default": "CURRENT_DATE",
-      "required": true
+      "required": false,
+      "default": "2026-12-03"
     },
     {
       "name": "biblioteca",
+      "displayName": "Sede / Biblioteca",
       "type": "text",
-      "label": "Sede / Biblioteca",
-      "default": null,
       "required": false
     }
   ]
