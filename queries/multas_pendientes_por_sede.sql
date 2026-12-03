@@ -1,4 +1,3 @@
-
 --metadb:function multas_pendientes_por_sede
 
 DROP FUNCTION IF EXISTS multas_pendientes_por_sede(date, date, text);
@@ -31,9 +30,9 @@ SELECT
 
     CONCAT_WS(
         ' ',
-        u.personal->>'firstName',
-        u.personal->>'middleName',
-        u.personal->>'lastName'
+        u.data #>> '{personal,firstName}',
+        u.data #>> '{personal,middleName}',
+        u.data #>> '{personal,lastName}'
     )::text AS usuario,
 
     u.barcode::text AS codigo_usuario,
@@ -41,40 +40,38 @@ SELECT
     COALESCE(g.desc, 'Sin categoría')::text
         AS categoria_usuario,
 
-    COALESCE(ff."feeFineType", 'Sin tipo')::text
+    COALESCE(a.fee_fine_type, 'Sin tipo')::text
         AS tipo_multa,
 
     COALESCE(a.title, '')::text AS descripcion,
 
     a.barcode::text AS barcode_ejemplar,
 
-    a."dateCreated"::date AS fecha_generacion,
+    a.date_created::date AS fecha_generacion,
 
     a.amount::numeric AS valor_original,
 
     a.remaining::numeric AS valor_pendiente,
 
-    COALESCE(a."paymentStatus", a.status)::text AS estado
+    COALESCE(a.data->>'status', 'Open')::text AS estado
 
-FROM accounts a
+FROM feesfines_accounts a
 
-LEFT JOIN owners o
-    ON o.id = a."ownerId"
+LEFT JOIN feesfines_owners o
+    ON o.id = a.owner_id
 
-LEFT JOIN feefines ff
-    ON ff.id = a."feeFineId"
+LEFT JOIN user_users u
+    ON u.id = a.user_id
 
-LEFT JOIN users u
-    ON u.id = a."userId"
-
-LEFT JOIN usergroups g
-    ON g.id = u."patronGroup"
+LEFT JOIN user_groups g
+    ON g.id = u.patron_group
 
 WHERE
-    a.remaining > 0
+    COALESCE(a.remaining, 0) > 0
 
-    AND a."dateCreated"::date
-        BETWEEN start_date AND end_date
+    AND a.date_created >= start_date
+
+    AND a.date_created < end_date + INTERVAL '1 day'
 
     AND (
         biblioteca IS NULL
@@ -85,6 +82,6 @@ WHERE
 ORDER BY
     o.owner,
     u.barcode,
-    a."dateCreated";
+    a.date_created;
 
 $function$;
